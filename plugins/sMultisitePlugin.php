@@ -354,10 +354,20 @@ Event::listen('evolution.OnDocFormPrerender', function($params) {
  */
 Event::listen('evolution.OnManagerMenuPrerender', function($params) {
     if (evo()->hasPermission('settings')) {
+        $iconHtml = '<i class="' . __('sMultisite::global.icon') . '"></i>';
+        if (function_exists('svg')) {
+            // The 3.6 manager ships no Font Awesome: a Tabler icon, in the menu colour.
+            $iconHtml = svg('tabler-world-www', '', [
+                'aria-hidden' => 'true',
+                'focusable' => 'false',
+                'style' => 'flex:0 0 auto;display:inline-block;',
+            ])->toHtml();
+        }
+
         $menu['smultisite'] = [
             'smultisite',
             'tools',
-            '<i class="' . __('sMultisite::global.icon') . '"></i>' . __('sMultisite::global.title'),
+            $iconHtml . __('sMultisite::global.title'),
             sMultisite::route('sMultisite.configure'),
             __('sMultisite::global.title'),
             "",

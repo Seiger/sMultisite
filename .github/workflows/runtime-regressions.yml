@@ -27,3 +27,4 @@ jobs:
         run: |
           for test in tests/runtime/*-test.php; do php "$test"; done
           php tests/resource-aliases.php
+          php tests/menu-icon.php
