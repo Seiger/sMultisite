@@ -25,7 +25,11 @@ cd core
 composer update
 ```
 
-Run php artisan commands
+Before installing from the command line, set the primary site URL in `core/custom/.env`, for example `EVO_SITE_URL=https://main.example.com/`.
+
+If the migration cannot determine the site address, it leaves the `default` domain blank and inactive. You can still sign in to the Manager. Open **Tools → sMultisite**, enter the primary hostname (for example, `main.example.com`) for `default` and save. Use the same steps to replace an old `localhost` entry. Changing `EVO_SITE_URL` after installation does not update existing records.
+
+Run the Artisan commands
 
 ```console
 php artisan package:installrequire seiger/smultisite "*"

@@ -6,6 +6,58 @@
  * Functions are defined here to avoid redefining them on every plugin call.
  */
 
+if (!function_exists('ms_sso_is_loopback')) {
+    /**
+     * Recognize loopback names and addresses without resolving development domains via DNS.
+     *
+     * @param string $host Hostname without a port, as returned by parse_url().
+     * @since 1.2.0
+     */
+    function ms_sso_is_loopback(string $host): bool
+    {
+        $host = rtrim(strtolower($host), '.');
+        if (str_contains($host, ':')) {
+            return inet_pton(trim($host, '[]')) === inet_pton('::1');
+        }
+        return $host === 'localhost'
+            || (str_starts_with($host, '127.') && filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4));
+    }
+}
+
+if (!function_exists('ms_sso_hosts')) {
+    /**
+     * Select the home host and distinct active peers for both Manager login and logout.
+     * A legacy CLI seed may point at the visitor's localhost. Only a loopback home
+     * may initiate a run to another loopback address.
+     *
+     * @return array{string, list<string>} Home and ordered SSO targets.
+     * @since 1.2.0
+     */
+    function ms_sso_hosts(): array
+    {
+        $home = strtolower((string)parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
+        if ($home === '') {
+            return ['', []];
+        }
+
+        $local = ms_sso_is_loopback($home);
+        $targets = [];
+        foreach (\Seiger\sMultisite\Models\sMultisite::query()->whereActive(1)->pluck('domain') as $domain) {
+            $target = strtolower(rtrim(preg_replace('~^https?://~i', '', trim($domain)), '/'));
+            if (filter_var($target, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+                $target = '[' . $target . ']';
+            }
+            $host = (string)parse_url('http://' . $target, PHP_URL_HOST);
+            if ($host === '' || $host === $home || (!$local && ms_sso_is_loopback($host))) {
+                continue;
+            }
+            $targets[$target] = $target;
+        }
+
+        return [$home, array_values($targets)];
+    }
+}
+
 /**
  * Base64url-safe encode.
  *

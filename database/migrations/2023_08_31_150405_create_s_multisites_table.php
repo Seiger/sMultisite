@@ -4,10 +4,11 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/** Keep a default site for the Manager tree even before its public domain is known. */
 class CreateSMultisitesTable extends Migration
 {
     /**
-     * Run the migrations.
+     * Create the domain table and activate the default site only with a usable host.
      *
      * @return void
      */
@@ -33,11 +34,18 @@ class CreateSMultisitesTable extends Migration
         if ($domain === '') {
             $siteUrl = (string)evo()->getConfig('site_url', '');
             $domain = (string)(parse_url($siteUrl, PHP_URL_HOST) ?: '');
+            // Console installs may expose "/" or a synthetic "http://localhost/".
+            if ($domain === '' || strcasecmp($domain, 'localhost') === 0) {
+                $configuredUrl = trim((string)env('EVO_SITE_URL', ''));
+                $domain = preg_match('~^https?://[^/?#\s@]+(/[^?#\s]*)?$~i', $configuredUrl)
+                    ? (string)parse_url($configuredUrl, PHP_URL_HOST)
+                    : '';
+            }
         }
 
         // Seed default domain
         $default = [
-            'active' => 1,
+            'active' => (int)($domain !== ''),
             'resource' => 0,
             'key' => 'default',
             'domain' => $domain,

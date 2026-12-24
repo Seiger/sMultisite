@@ -407,25 +407,7 @@ Event::listen('evolution.OnManagerLogin', function () {
     $nativeSid = (string)session_id(); // Native PHP session id (legacy fallback)
     if ($sid === '' && $nativeSid === '') return;
     $uid = (int)($_SESSION['mgrInternalKey'] ?? 0);
-    $home = strtolower(parse_url((($_SERVER['HTTPS']??'')==='on'?'https':'http').'://'.($_SERVER['HTTP_HOST']??''), PHP_URL_HOST));
-
-    // Normalize host strings.
-    $canon = function($h){
-        $h = trim($h);
-        $h = preg_replace('~^https?://~i','',$h);
-        $h = rtrim($h, '/');
-        return strtolower($h);
-    };
-
-    $targets = \Seiger\sMultisite\Models\sMultisite::query()
-        ->whereActive(1)
-        ->pluck('domain')
-        ->filter()
-        ->map($canon)
-        ->unique()
-        ->reject(fn($h)=>$h === $canon($home) || $h === '')
-        ->values()
-        ->all();
+    [$home, $targets] = ms_sso_hosts();
 
     error_log('[sMultisite SSO] LOGIN targets=' . json_encode($targets, JSON_UNESCAPED_SLASHES));
 
@@ -444,9 +426,9 @@ Event::listen('evolution.OnManagerLogin', function () {
     }
 
     $runId = rtrim(strtr(base64_encode(random_bytes(12)), '+/', '-_'), '=');
-    ms_run_put($runId, ['home' => $canon($home), 'steps' => $steps], 300);
+    ms_run_put($runId, ['home' => $home, 'steps' => $steps], 300);
 
-    error_log('[sMultisite SSO] LOGIN runId=' . $runId . ' steps_count=' . count($steps) . ' home=' . $canon($home) . ' uid=' . $uid);
+    error_log('[sMultisite SSO] LOGIN runId=' . $runId . ' steps_count=' . count($steps) . ' home=' . $home . ' uid=' . $uid);
     $_SESSION['ms_run_login'] = $runId;
 
     // Ensure stale logout run does not cancel fresh login propagation.
@@ -476,18 +458,7 @@ Event::listen('evolution.OnManagerLogout', function () {
     }
     ms_sso_load_functions();
 
-    $canon = function($h) {
-        $h = trim($h);
-        $h = preg_replace('~^https?://~i', '', $h);
-        $h = rtrim($h, '/');
-        return strtolower($h);
-    };
-    $home = $canon(parse_url((($_SERVER['HTTPS'] ?? '') === 'on' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST));
-
-    $targets = \Seiger\sMultisite\Models\sMultisite::query()
-        ->whereActive(1)
-        ->pluck('domain')->filter()->map($canon)->unique()
-        ->reject(fn($h) => $h === $home || $h === '')->values()->all();
+    [$home, $targets] = ms_sso_hosts();
 
     error_log('[sMultisite SSO] LOGOUT targets=' . json_encode($targets, JSON_UNESCAPED_SLASHES));
 
