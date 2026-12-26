@@ -22,7 +22,7 @@ class sMultisite
      * commands have no request host, so they use localhost as a neutral fallback
      * while the default site remains current.
      *
-     * @return array<string, array{key: string, link: string, site_name: string, is_current: bool}>
+     * @return array<string, array{key: string, link: string, site_name: string, is_current: bool, timezone: string}>
      */
     public function domains(): array
     {
@@ -34,6 +34,7 @@ class sMultisite
             'link' => $this->scheme(evo()->getConfig('server_protocol', 'https') . '://' . $host),
             'site_name' => evo()->getConfig('site_name', 'Evolution CMS'),
             'is_current' => true,
+            'timezone' => $this->systemTimezone(),
         ];
 
         // Retrieve all active multisite records
@@ -46,10 +47,39 @@ class sMultisite
                 'link' => $this->scheme(evo()->getConfig('server_protocol', 'https') . '://' . $item->domain),
                 'site_name' => $item->site_name,
                 'is_current' => ($host === $item->domain),
+                'timezone' => $item->timezone ?: $this->systemTimezone(),
             ];
         }
 
         return $domains;
+    }
+
+    /**
+     * Return the IANA time zone of a site.
+     *
+     * A site without its own zone has the system's site_timezone. The zone of PHP is
+     * never changed: all sites share one database, and local times stored in it must
+     * keep one meaning.
+     *
+     * @param string|null $key Site key, or null for the current site.
+     * @return string
+     */
+    public function timezone(?string $key = null): string
+    {
+        $key ??= (string)evo()->getConfig('site_key', 'default');
+        $timezone = $key === 'default' ? null : SMultisiteModel::where('key', $key)->first()?->timezone;
+
+        return $timezone ?: $this->systemTimezone();
+    }
+
+    /**
+     * Return the zone every site has unless it names its own.
+     *
+     * @return string
+     */
+    private function systemTimezone(): string
+    {
+        return (string)evo()->getConfig('site_timezone', '') ?: date_default_timezone_get();
     }
 
     /**

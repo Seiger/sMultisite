@@ -69,6 +69,20 @@
                 @else
                     <div class="grid grid-cols-12 gap-x-2 gap-y-4 items-start">
                         <label class="col-span-12 sm:col-span-2 text-sm font-medium text-slate-700 darkness:text-slate-300 pt-2 pr-2">
+                            @lang('sMultisite::global.timezone')
+                        </label>
+                        <div class="col-span-12 sm:col-span-10">
+                            <select name="domains[{{$domain->id}}][timezone]" class="w-full rounded-md border border-slate-300 darkness:border-slate-600 bg-white darkness:bg-slate-800 text-slate-800 darkness:text-white px-3 py-2 focus:ring-2 focus:ring-blue-500" onchange="documentDirty=true;">
+                                <option value="">@lang('sMultisite::global.timezone_system', ['zone' => evo()->getConfig('site_timezone', '')])</option>
+                                @foreach(\DateTimeZone::listIdentifiers() as $zone)
+                                    <option value="{{$zone}}" @if($domain->timezone === $zone) selected @endif>{{$zone}}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-xs text-slate-500 darkness:text-slate-400 mt-1">@lang('sMultisite::global.timezone_help')</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-x-2 gap-y-4 items-start">
+                        <label class="col-span-12 sm:col-span-2 text-sm font-medium text-slate-700 darkness:text-slate-300 pt-2 pr-2">
                             @lang('sMultisite::global.domain_on')
                         </label>
                         <div class="col-span-12 sm:col-span-10">
