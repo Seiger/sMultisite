@@ -100,6 +100,15 @@ check($evo->config['domain_timezone'] === 'Europe/Bratislava', 'an unknown host 
 $zones = array_column($sites->domains(), 'timezone', 'key');
 check($zones === ['default' => 'Europe/Bratislava', 'texas' => 'America/Chicago', 'plain' => 'Europe/Bratislava'], 'domains() lists the zones');
 
+// A zone written to the default row past the form, as an import would.
+M::where('key', 'default')->update(['timezone' => 'America/Denver']);
+check(M::find($ids['default'])->timezone === 'America/Denver', 'the default row holds a zone of its own');
+$load('main.test');
+check($sites->timezone('default') === 'Europe/Bratislava' && $sites->timezone() === 'Europe/Bratislava', 'timezone() ignores a zone stored for the default site');
+check($evo->config['site_key'] === 'default' && $evo->config['domain_timezone'] === 'Europe/Bratislava', 'domain_timezone ignores a zone stored for the default site');
+$zones = array_column($sites->domains(), 'timezone', 'key');
+check($zones === ['default' => 'Europe/Bratislava', 'texas' => 'America/Chicago', 'plain' => 'Europe/Bratislava'], 'domains() ignores a zone stored for the default site');
+
 $save('texas', ['timezone' => '']);
 check(M::find($ids['texas'])->timezone === null && $sites->timezone('texas') === 'Europe/Bratislava', 'an empty choice removes the zone');
 

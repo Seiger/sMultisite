@@ -47,7 +47,8 @@ class sMultisite
                 'link' => $this->scheme(evo()->getConfig('server_protocol', 'https') . '://' . $item->domain),
                 'site_name' => $item->site_name,
                 'is_current' => ($host === $item->domain),
-                'timezone' => $item->timezone ?: $this->systemTimezone(),
+                // The default site has the system zone, whatever its row holds.
+                'timezone' => ($item->key === 'default' ? null : $item->timezone) ?: $this->systemTimezone(),
             ];
         }
 
