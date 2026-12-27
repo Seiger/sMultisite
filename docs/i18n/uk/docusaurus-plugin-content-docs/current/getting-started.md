@@ -51,6 +51,22 @@ $currentDomainName = evo()->getConfig('site_name');
 $currentDomainHomePage = evo()->getConfig('site_start');
 $currentDomainNotFoundPage = evo()->getConfig('error_page');
 $currentDomainUnauthorizedPage = evo()->getConfig('неавторизована_сторінка');
+$currentDomainTimezone = evo()->getConfig('domain_timezone');
+```
+
+## Часовий пояс сайту
+
+Кожен сайт, окрім `default`, може мати власний часовий пояс (**Інструменти → Мультисайт**). Сайт без нього використовує часовий пояс системи (`site_timezone`), як і `default` завжди.
+
+```php
+$zone = sMultisite::timezone();          // поточний сайт
+$zone = sMultisite::timezone('example'); // сайт за його ключем, також із консолі
+```
+
+Модуль лише повідомляє часовий пояс. Він не змінює `site_timezone` чи часовий пояс PHP, оскільки всі сайти мають спільну базу даних і збережений у ній місцевий час повинен зберігати одне значення. Щоб показати момент часу в часовому поясі сайту:
+
+```php
+(new DateTimeImmutable('@' . $timestamp))->setTimezone(new DateTimeZone(sMultisite::timezone()))->format('Y-m-d H:i');
 ```
 
 ## Конфігурація у фронтенді
@@ -70,17 +86,19 @@ $currentDomainUnauthorizedPage = evo()->getConfig('неавторизована_
 
 ```php
 array:2 [▼
-    "default" => array:4 [▼
+    "default" => array:5 [▼
         "key" => "default"
         "link" => "https://default.example.com"
         "site_name" => "Default Example Website"
         "is_current" => true
+        "timezone" => "Europe/Kyiv"
     ]
-    "example" => array:4 [▼
+    "example" => array:5 [▼
         "key" => "example"
         "link" => "https://example.example.com"
         "site_name" => "Example Example Website"
         "is_current" => false
+        "timezone" => "America/Chicago"
     ]
 ]
 ```

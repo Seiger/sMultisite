@@ -24,17 +24,19 @@ sidebar_position: 3
 
 ```php
 array:2 [▼
-    "default" => array:4 [▼
+    "default" => array:5 [▼
         "key" => "default"
         "link" => "https://default.example.com"
         "site_name" => "Default Example Website"
         "is_current" => true
+        "timezone" => "Europe/Kyiv"
     ]
-    "example" => array:4 [▼
+    "example" => array:5 [▼
         "key" => "example"
         "link" => "https://example.example.com"
         "site_name" => "Example Example Website"
         "is_current" => false
+        "timezone" => "America/Chicago"
     ]
 ]
 ```
@@ -43,6 +45,7 @@ array:2 [▼
  * ```key``` є унікальним ключем для домену;
  * ```link``` є хостом домену з протоколом. Протокол налаштовується в **Панель адміністратора -> Конфігурація системи -> Сайт -> Тип сервера**;
  * ```site_name``` це налаштування назви сайту;
+ * ```timezone``` це часовий пояс сайту або системний, якщо сайт не має власного;
  * ```is_current``` Цей параметр має значення true, якщо хост домену дорівнює поточному імені хоста сервера;
 
 ## Partials (Chunks)

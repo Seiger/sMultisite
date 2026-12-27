@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $site_start
  * @property int $error_page
  * @property int $unauthorized_page
+ * @property string|null $timezone IANA name; null: the system's site_timezone
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  */
@@ -46,6 +47,7 @@ class sMultisite extends Model
         'error_page',
         'unauthorized_page',
         'site_color',
+        'timezone',
     ];
 
     /**

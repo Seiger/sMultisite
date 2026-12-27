@@ -51,6 +51,22 @@ $currentDomainName = evo()->getConfig('site_name');
 $currentDomainHomePage = evo()->getConfig('site_start');
 $currentDomainNotFoundPage = evo()->getConfig('error_page');
 $currentDomainUnauthorizedPage = evo()->getConfig('unauthorized_page');
+$currentDomainTimezone = evo()->getConfig('domain_timezone');
+```
+
+## Time zone of a site
+
+Each site except `default` can have its own time zone (**Tools → sMultisite**). A site without one uses the system time zone (`site_timezone`), as `default` always does.
+
+```php
+$zone = sMultisite::timezone();          // the current site
+$zone = sMultisite::timezone('example'); // a site by its key, also from the console
+```
+
+The module only tells the zone. It does not change `site_timezone` or the time zone of PHP, because all sites share one database and the local times stored there must keep one meaning. To show a moment in the zone of the site:
+
+```php
+(new DateTimeImmutable('@' . $timestamp))->setTimezone(new DateTimeZone(sMultisite::timezone()))->format('Y-m-d H:i');
 ```
 
 ## Configuration in frontend
@@ -70,17 +86,19 @@ This ```sMultisite::domains()``` method returns the list of active domains as an
 
 ```php
 array:2 [▼
-    "default" => array:4 [▼
+    "default" => array:5 [▼
         "key" => "default"
         "link" => "https://default.example.com"
         "site_name" => "Default Example Website"
         "is_current" => true
+        "timezone" => "Europe/Kyiv"
     ]
-    "example" => array:4 [▼
+    "example" => array:5 [▼
         "key" => "example"
         "link" => "https://example.example.com"
         "site_name" => "Example Example Website"
         "is_current" => false
+        "timezone" => "America/Chicago"
     ]
 ]
 ```

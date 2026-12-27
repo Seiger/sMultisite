@@ -27,6 +27,9 @@
     'not_saved' => 'Not saved.',
     'not_writable' => 'The file <b>:file</b> is not writable.',
     'success_updated' => 'Data successfully updated!',
+    'timezone' => 'Time zone:',
+    'timezone_help' => 'The time zone this site works in. Modules may use it to tell the calendar day of its orders and payments. Stored dates and the system time zone do not change.',
+    'timezone_system' => 'As in the system configuration (:zone)',
     'title' => 'Multisite',
     'warning' => 'Warning',
 ];

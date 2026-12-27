@@ -24,17 +24,19 @@ This sMultisite::domains() method returns the list of active domains as an array
 
 ```php
 array:2 [▼
-    "default" => array:4 [▼
+    "default" => array:5 [▼
         "key" => "default"
         "link" => "https://default.example.com"
         "site_name" => "Default Example Website"
         "is_current" => true
+        "timezone" => "Europe/Kyiv"
     ]
-    "example" => array:4 [▼
+    "example" => array:5 [▼
         "key" => "example"
         "link" => "https://example.example.com"
         "site_name" => "Example Example Website"
         "is_current" => false
+        "timezone" => "America/Chicago"
     ]
 ]
 ```
@@ -43,6 +45,7 @@ In this array:
  * ```key``` is a unique key for domain;
  * ```link``` is a Domain host with protocol. Protocol configure in **Admin Panel -> System configuration -> Site -> Server type**;
  * ```site_name``` is a Site name setting;
+ * ```timezone``` is the time zone of the site, or the system one when the site has none;
  * ```is_current``` this parameter is true if Domain host equal current server hostname;
 
 ## Partials (Chunks)

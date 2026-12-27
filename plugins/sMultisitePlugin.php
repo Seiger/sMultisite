@@ -200,6 +200,7 @@ if (!function_exists('ms_sso_current_session_id')) {
  * - site_key, site_root, site_name
  * - site_start, error_page, unauthorized_page
  * - site_color
+ * - domain_timezone (site_timezone itself is not changed: all domains share stored local times)
  *
  * Also hydrates UrlProcessor::documentListing from cache for the selected site_key.
  *
@@ -215,6 +216,8 @@ Event::listen('evolution.OnLoadSettings', function($params) {
     evo()->setConfig('site_key', 'default');
     evo()->setConfig('site_root', 0);
     evo()->setConfig('site_color', '#60a5fa');
+    $systemTimezone = (string)evo()->getConfig('site_timezone', '') ?: date_default_timezone_get();
+    evo()->setConfig('domain_timezone', $systemTimezone);
     if (!ms_multisite_table_ready()) {
         return;
     }
@@ -227,6 +230,9 @@ Event::listen('evolution.OnLoadSettings', function($params) {
         evo()->setConfig('unauthorized_page', $domain->unauthorized_page);
         evo()->setConfig('site_root', (int)$domain->resource);
         evo()->setConfig('site_color', $domain->site_color);
+        if ($domain->key !== 'default' && $domain->timezone) {
+            evo()->setConfig('domain_timezone', $domain->timezone);
+        }
     }
     $aliasListing = Cache::get('sMultisite-' . evo()->getConfig('site_key', 'default') . '-resources') ?? [];
     if (is_array($aliasListing)) {

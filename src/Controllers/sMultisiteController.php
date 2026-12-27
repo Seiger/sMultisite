@@ -93,6 +93,15 @@ class sMultisiteController
                     $item['active'] = intval($item['active'] ?? 0);
                     $item['hide_from_tree'] = intval($item['hide_from_tree'] ?? 0);
                 }
+                if (array_key_exists('timezone', $item)) {
+                    $timezone = $item['timezone'];
+                    if ($timezone === '' || $timezone === null) {
+                        $item['timezone'] = null;
+                    } elseif ($domain->key === 'default' || !in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
+                        // The default site uses site_timezone; an unknown zone never replaces a saved one.
+                        unset($item['timezone']);
+                    }
+                }
                 $domain->update($item);
                 if (isset($domain->getChanges()['hide_from_tree'])) {
                     $refresh = true;
